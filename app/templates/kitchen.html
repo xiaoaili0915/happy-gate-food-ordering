@@ -88,7 +88,7 @@
         noOrders.classList.add('hidden');
         grid.innerHTML = orders.map(order => {
             const items = order.items.map(item => {
-                const mods = item.modifiers.map(m => m.name).join(', ');
+                const mods = item.modifiers.map(m => (m.quantity > 1 ? `${m.quantity}x ` : '') + m.name).join(', ');
                 const modStr = mods ? `<span class="text-xs text-gray-500"> (${mods})</span>` : '';
                 const notes = item.special_notes ? `<div class="text-xs text-amber-600">${item.special_notes}</div>` : '';
                 return `<div class="py-1">${item.quantity}x ${item.name}${modStr}${notes}</div>`;

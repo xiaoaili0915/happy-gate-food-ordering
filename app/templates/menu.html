@@ -135,6 +135,21 @@ function openItemModal(item) {
                 const inputType = group.max_select === 1 ? 'radio' : 'checkbox';
                 const optName = menuLang(opt, 'name');
                 const priceStr = opt.price_cents > 0 ? ` (+€${(opt.price_cents / 100).toFixed(2)})` : '';
+                if (group.allow_quantity) {
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center justify-between py-1';
+                    row.innerHTML = `
+                        <span class="text-sm">${optName}${priceStr}</span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="changeModQty(this, -1)" class="w-7 h-7 rounded-full border border-stone-300 flex items-center justify-center hover:bg-stone-100">-</button>
+                            <span class="mod-qty w-4 text-center text-sm" data-group="${group.id}" data-max="${group.max_select}"
+                                  data-name="${opt.name}" data-price="${opt.price_cents}">0</span>
+                            <button type="button" onclick="changeModQty(this, 1)" class="mod-plus w-7 h-7 rounded-full border border-stone-300 flex items-center justify-center hover:bg-stone-100 disabled:opacity-40">+</button>
+                        </div>
+                    `;
+                    groupDiv.appendChild(row);
+                    return;
+                }
                 const optDiv = document.createElement('label');
                 optDiv.className = 'flex items-center gap-2 py-1 cursor-pointer';
                 optDiv.innerHTML = `
@@ -164,13 +179,38 @@ function changeQty(delta) {
     updateTotal();
 }
 
+function changeModQty(button, delta) {
+    const qtyEl = button.parentElement.querySelector('.mod-qty');
+    const groupEls = document.querySelectorAll(`#modal-modifiers .mod-qty[data-group="${qtyEl.dataset.group}"]`);
+    const max = parseInt(qtyEl.dataset.max);
+    let groupTotal = 0;
+    groupEls.forEach(el => groupTotal += parseInt(el.textContent));
+    if (delta > 0 && groupTotal >= max) return;
+    qtyEl.textContent = Math.max(0, parseInt(qtyEl.textContent) + delta);
+    groupTotal = 0;
+    groupEls.forEach(el => groupTotal += parseInt(el.textContent));
+    groupEls.forEach(el => el.parentElement.querySelector('.mod-plus').disabled = groupTotal >= max);
+    updateTotal();
+}
+
 function getSelectedModifiers() {
     const mods = [];
     document.querySelectorAll('#modal-modifiers input:checked').forEach(input => {
         mods.push({
             modifier_name: input.dataset.name,
             price_cents: parseInt(input.dataset.price),
+            quantity: 1,
         });
+    });
+    document.querySelectorAll('#modal-modifiers .mod-qty').forEach(el => {
+        const quantity = parseInt(el.textContent);
+        if (quantity > 0) {
+            mods.push({
+                modifier_name: el.dataset.name,
+                price_cents: parseInt(el.dataset.price),
+                quantity: quantity,
+            });
+        }
     });
     return mods;
 }
@@ -178,7 +218,7 @@ function getSelectedModifiers() {
 function updateTotal() {
     if (!currentItem) return;
     const mods = getSelectedModifiers();
-    const modTotal = mods.reduce((sum, m) => sum + m.price_cents, 0);
+    const modTotal = mods.reduce((sum, m) => sum + m.price_cents * m.quantity, 0);
     const total = (currentItem.price_cents + modTotal) * currentQty;
     document.getElementById('modal-total').textContent = `€${(total / 100).toFixed(2)}`;
 }

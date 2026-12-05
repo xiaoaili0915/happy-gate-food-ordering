@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 
 
 class ModifierOptionOut(BaseModel):
@@ -13,6 +13,7 @@ class ModifierGroupOut(BaseModel):
     required: bool
     min_select: int
     max_select: int
+    allow_quantity: bool
     options: list[ModifierOptionOut]
 
 
@@ -35,6 +36,7 @@ class MenuCategoryOut(BaseModel):
 class OrderItemModifierIn(BaseModel):
     modifier_name: str
     price_cents: int
+    quantity: int = Field(default=1, ge=1)
 
 
 class OrderItemIn(BaseModel):

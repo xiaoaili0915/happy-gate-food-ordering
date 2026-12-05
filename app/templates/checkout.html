@@ -48,7 +48,7 @@ if (cart.length === 0) {
 
 // Show summary
 const total = cart.reduce((sum, item) => {
-    const modTotal = item.modifiers.reduce((s, m) => s + m.price_cents, 0);
+    const modTotal = item.modifiers.reduce((s, m) => s + m.price_cents * (m.quantity ?? 1), 0);
     return sum + (item.unit_price_cents + modTotal) * item.quantity;
 }, 0);
 const itemCount = cart.reduce((s, i) => s + i.quantity, 0);

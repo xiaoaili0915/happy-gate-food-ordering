@@ -43,13 +43,14 @@ function renderCart() {
 
     let total = 0;
     cart.forEach((item, idx) => {
-        const modTotal = item.modifiers.reduce((s, m) => s + m.price_cents, 0);
+        const modTotal = item.modifiers.reduce((s, m) => s + m.price_cents * (m.quantity ?? 1), 0);
         const lineTotal = (item.unit_price_cents + modTotal) * item.quantity;
         total += lineTotal;
 
         const modsHtml = item.modifiers.map(m => {
-            const p = m.price_cents > 0 ? ` (+€${(m.price_cents/100).toFixed(2)})` : '';
-            return `<span class="text-xs text-gray-500">${m.modifier_name}${p}</span>`;
+            const q = m.quantity ?? 1;
+            const p = m.price_cents > 0 ? ` (+€${(m.price_cents * q / 100).toFixed(2)})` : '';
+            return `<span class="text-xs text-gray-500">${q > 1 ? q + 'x ' : ''}${m.modifier_name}${p}</span>`;
         }).join(', ');
 
         container.innerHTML += `

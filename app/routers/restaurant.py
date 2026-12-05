@@ -78,7 +78,8 @@ def order_to_dict(o: Order) -> dict:
                 "unit_price_cents": i.unit_price_cents,
                 "special_notes": i.special_notes,
                 "modifiers": [
-                    {"name": m.modifier_name, "price_cents": m.price_cents} for m in i.modifiers
+                    {"name": m.modifier_name, "price_cents": m.price_cents, "quantity": m.quantity}
+                    for m in i.modifiers
                 ],
             }
             for i in o.items

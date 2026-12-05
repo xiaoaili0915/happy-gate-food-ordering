@@ -33,6 +33,7 @@ def _build_menu(db: Session):
                     "required": g.required,
                     "min_select": g.min_select,
                     "max_select": g.max_select,
+                    "allow_quantity": g.allow_quantity,
                     "options": [{"id": o.id, "name": o.name, "name_en": o.name_en, "name_zh": o.name_zh, "price_cents": o.price_cents} for o in options],
                 })
             items_out.append({

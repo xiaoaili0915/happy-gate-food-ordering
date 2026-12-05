@@ -18,7 +18,7 @@ def create_order(payload: OrderCreateIn, db: Session = Depends(get_db)):
     subtotal = 0
     for item in payload.items:
         item_total = item.unit_price_cents * item.quantity
-        item_total += sum(m.price_cents for m in item.modifiers) * item.quantity
+        item_total += sum(m.price_cents * m.quantity for m in item.modifiers) * item.quantity
         subtotal += item_total
 
     order = Order(
@@ -51,6 +51,7 @@ def create_order(payload: OrderCreateIn, db: Session = Depends(get_db)):
                 order_item_id=oi.id,
                 modifier_name=mod.modifier_name,
                 price_cents=mod.price_cents,
+                quantity=mod.quantity,
             )
             db.add(oim)
 

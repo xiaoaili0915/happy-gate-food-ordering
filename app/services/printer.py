@@ -32,7 +32,8 @@ def print_order(order):
             printer.text(f"{item.quantity}x {item.item_name}\n")
             printer.set(bold=False)
             for mod in item.modifiers:
-                printer.text(f"   + {mod.modifier_name}\n")
+                qty = f"{mod.quantity}x " if mod.quantity > 1 else ""
+                printer.text(f"   + {qty}{mod.modifier_name}\n")
             if item.special_notes:
                 printer.text(f"   Note: {item.special_notes}\n")
 

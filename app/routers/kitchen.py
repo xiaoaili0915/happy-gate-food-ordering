@@ -49,7 +49,10 @@ def get_kitchen_orders(token: str = Query(...), db: Session = Depends(get_db)):
                 "quantity": item.quantity,
                 "unit_price_cents": item.unit_price_cents,
                 "special_notes": item.special_notes,
-                "modifiers": [{"name": m.modifier_name, "price_cents": m.price_cents} for m in item.modifiers],
+                "modifiers": [
+                    {"name": m.modifier_name, "price_cents": m.price_cents, "quantity": m.quantity}
+                    for m in item.modifiers
+                ],
             })
         result.append({
             "id": o.id,

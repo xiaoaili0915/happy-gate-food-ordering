@@ -60,6 +60,7 @@ class ModifierGroup(Base):
     required: Mapped[bool] = mapped_column(Boolean, default=False)
     min_select: Mapped[int] = mapped_column(Integer, default=0)
     max_select: Mapped[int] = mapped_column(Integer, default=1)
+    allow_quantity: Mapped[bool] = mapped_column(Boolean, default=False)
 
     menu_item: Mapped["MenuItem"] = relationship(back_populates="modifier_groups")
     options: Mapped[list["ModifierOption"]] = relationship(back_populates="group")
@@ -130,6 +131,7 @@ class OrderItemModifier(Base):
     order_item_id: Mapped[int] = mapped_column(ForeignKey("order_items.id"))
     modifier_name: Mapped[str] = mapped_column(String(100))
     price_cents: Mapped[int] = mapped_column(Integer, default=0)
+    quantity: Mapped[int] = mapped_column(Integer, default=1)
 
     order_item: Mapped["OrderItem"] = relationship(back_populates="modifiers")
 

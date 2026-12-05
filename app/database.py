@@ -45,15 +45,20 @@ def ensure_schema():
     """
     Base.metadata.create_all(bind=engine)
     inspector = inspect(engine)
-    existing = {c["name"] for c in inspector.get_columns("orders")}
     wanted = {
-        "preparation_minutes": "INTEGER",
-        "estimated_ready_at": "TIMESTAMP",
-        "ready_at": "TIMESTAMP",
-        "completed_at": "TIMESTAMP",
-        "rejection_reason": "TEXT DEFAULT ''",
+        "orders": {
+            "preparation_minutes": "INTEGER",
+            "estimated_ready_at": "TIMESTAMP",
+            "ready_at": "TIMESTAMP",
+            "completed_at": "TIMESTAMP",
+            "rejection_reason": "TEXT DEFAULT ''",
+        },
+        "order_item_modifiers": {"quantity": "INTEGER NOT NULL DEFAULT 1"},
+        "modifier_groups": {"allow_quantity": "BOOLEAN NOT NULL DEFAULT FALSE"},
     }
     with engine.begin() as conn:
-        for name, ddl in wanted.items():
-            if name not in existing:
-                conn.execute(text(f"ALTER TABLE orders ADD COLUMN {name} {ddl}"))
+        for table, columns in wanted.items():
+            existing = {c["name"] for c in inspector.get_columns(table)}
+            for name, ddl in columns.items():
+                if name not in existing:
+                    conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))

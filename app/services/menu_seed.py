@@ -54,6 +54,7 @@ def seed_menu(db) -> dict:
                     required=group_data.get("required", False),
                     min_select=group_data.get("min_select", 0),
                     max_select=group_data.get("max_select", 1),
+                    allow_quantity=group_data.get("allow_quantity", False),
                 )
                 db.add(group)
                 db.flush()
