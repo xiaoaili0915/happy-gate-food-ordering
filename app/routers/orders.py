@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import Order, OrderItem, OrderItemModifier, OrderStatus
+from app.models import MenuItem, ModifierGroup, ModifierOption, Order, OrderItem, OrderItemModifier, OrderStatus
 from app.schemas import OrderCreateIn
 from app.services.push import notify_new_order
 from app.services.timeout import expire_pending
@@ -35,10 +35,16 @@ def create_order(payload: OrderCreateIn, db: Session = Depends(get_db)):
     db.flush()
 
     for item in payload.items:
+        menu_item = db.get(MenuItem, item.menu_item_id)
+        options_zh = {
+            o.name: o.name_zh
+            for o in db.query(ModifierOption).join(ModifierGroup).filter(ModifierGroup.menu_item_id == item.menu_item_id)
+        }
         oi = OrderItem(
             order_id=order.id,
             menu_item_id=item.menu_item_id,
             item_name=item.item_name,
+            item_name_zh=menu_item.name_zh if menu_item else "",
             quantity=item.quantity,
             unit_price_cents=item.unit_price_cents,
             special_notes=item.special_notes,
@@ -50,6 +56,7 @@ def create_order(payload: OrderCreateIn, db: Session = Depends(get_db)):
             oim = OrderItemModifier(
                 order_item_id=oi.id,
                 modifier_name=mod.modifier_name,
+                modifier_name_zh=options_zh.get(mod.modifier_name, ""),
                 price_cents=mod.price_cents,
                 quantity=mod.quantity,
             )

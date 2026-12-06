@@ -74,11 +74,12 @@ def order_to_dict(o: Order) -> dict:
         "items": [
             {
                 "name": i.item_name,
+                "name_zh": i.item_name_zh,
                 "quantity": i.quantity,
                 "unit_price_cents": i.unit_price_cents,
                 "special_notes": i.special_notes,
                 "modifiers": [
-                    {"name": m.modifier_name, "price_cents": m.price_cents, "quantity": m.quantity}
+                    {"name": m.modifier_name, "name_zh": m.modifier_name_zh, "price_cents": m.price_cents, "quantity": m.quantity}
                     for m in i.modifiers
                 ],
             }

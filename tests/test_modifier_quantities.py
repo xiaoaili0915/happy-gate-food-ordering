@@ -116,7 +116,7 @@ def test_restaurant_api_returns_modifier_quantity(client, auth):
     oid = _order(client, [{"modifier_name": "kippensoep", "price_cents": 0, "quantity": 2}]).json()["order_id"]
     detail = client.get(f"/api/restaurant/orders/{oid}", headers=auth).json()
     listed = next(o for o in client.get("/api/restaurant/orders?scope=pending", headers=auth).json() if o["id"] == oid)
-    expected = [{"name": "kippensoep", "price_cents": 0, "quantity": 2}]
+    expected = [{"name": "kippensoep", "name_zh": "", "price_cents": 0, "quantity": 2}]
     assert detail["items"][0]["modifiers"] == expected
     assert listed["items"][0]["modifiers"] == expected
 
@@ -124,7 +124,7 @@ def test_restaurant_api_returns_modifier_quantity(client, auth):
 def test_restaurant_api_defaults_modifier_quantity_to_one(client, auth):
     oid = _order(client, [{"modifier_name": "Nasi", "price_cents": 150}]).json()["order_id"]
     detail = client.get(f"/api/restaurant/orders/{oid}", headers=auth).json()
-    assert detail["items"][0]["modifiers"] == [{"name": "Nasi", "price_cents": 150, "quantity": 1}]
+    assert detail["items"][0]["modifiers"] == [{"name": "Nasi", "name_zh": "", "price_cents": 150, "quantity": 1}]
 
 
 def test_kitchen_orders_include_modifier_quantity(client):

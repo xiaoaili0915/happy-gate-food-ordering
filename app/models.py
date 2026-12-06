@@ -116,6 +116,7 @@ class OrderItem(Base):
     order_id: Mapped[int] = mapped_column(ForeignKey("orders.id"))
     menu_item_id: Mapped[int] = mapped_column(Integer)
     item_name: Mapped[str] = mapped_column(String(200))
+    item_name_zh: Mapped[str] = mapped_column(String(200), default="")
     quantity: Mapped[int] = mapped_column(Integer, default=1)
     unit_price_cents: Mapped[int] = mapped_column(Integer)
     special_notes: Mapped[str] = mapped_column(Text, default="")
@@ -130,6 +131,7 @@ class OrderItemModifier(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     order_item_id: Mapped[int] = mapped_column(ForeignKey("order_items.id"))
     modifier_name: Mapped[str] = mapped_column(String(100))
+    modifier_name_zh: Mapped[str] = mapped_column(String(100), default="")
     price_cents: Mapped[int] = mapped_column(Integer, default=0)
     quantity: Mapped[int] = mapped_column(Integer, default=1)
 

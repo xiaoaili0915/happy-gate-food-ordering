@@ -53,7 +53,11 @@ def ensure_schema():
             "completed_at": "TIMESTAMP",
             "rejection_reason": "TEXT DEFAULT ''",
         },
-        "order_item_modifiers": {"quantity": "INTEGER NOT NULL DEFAULT 1"},
+        "order_items": {"item_name_zh": "VARCHAR(200) NOT NULL DEFAULT ''"},
+        "order_item_modifiers": {
+            "quantity": "INTEGER NOT NULL DEFAULT 1",
+            "modifier_name_zh": "VARCHAR(100) NOT NULL DEFAULT ''",
+        },
         "modifier_groups": {"allow_quantity": "BOOLEAN NOT NULL DEFAULT FALSE"},
     }
     with engine.begin() as conn:

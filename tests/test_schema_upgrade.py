@@ -53,3 +53,30 @@ def test_ensure_schema_adds_modifier_quantity_columns(tmp_path, monkeypatch):
     with old_engine.connect() as conn:
         assert conn.execute(text("SELECT quantity FROM order_item_modifiers WHERE id = 1")).scalar() == 1
         assert not conn.execute(text("SELECT allow_quantity FROM modifier_groups WHERE id = 1")).scalar()
+
+
+def test_ensure_schema_adds_chinese_name_columns(tmp_path, monkeypatch):
+    path = tmp_path / "old_names.db"
+    con = sqlite3.connect(path)
+    con.execute(
+        "CREATE TABLE order_items (id INTEGER PRIMARY KEY, order_id INTEGER, menu_item_id INTEGER,"
+        " item_name VARCHAR(200), quantity INTEGER, unit_price_cents INTEGER, special_notes TEXT)"
+    )
+    con.execute(
+        "CREATE TABLE order_item_modifiers (id INTEGER PRIMARY KEY, order_item_id INTEGER,"
+        " modifier_name VARCHAR(100), price_cents INTEGER, quantity INTEGER NOT NULL DEFAULT 1)"
+    )
+    con.execute("INSERT INTO order_items VALUES (1, 1, 1, 'Tomatensoep', 1, 500, '')")
+    con.execute("INSERT INTO order_item_modifiers VALUES (1, 1, 'Nasi', 0, 1)")
+    con.commit()
+    con.close()
+
+    import app.database as database
+
+    old_engine = create_engine(f"sqlite:///{path}", connect_args={"check_same_thread": False})
+    monkeypatch.setattr(database, "engine", old_engine)
+    database.ensure_schema()
+
+    with old_engine.connect() as conn:
+        assert conn.execute(text("SELECT item_name_zh FROM order_items WHERE id = 1")).scalar() == ""
+        assert conn.execute(text("SELECT modifier_name_zh FROM order_item_modifiers WHERE id = 1")).scalar() == ""
